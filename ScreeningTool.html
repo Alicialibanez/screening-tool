@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiMed Behavioral Health Intake</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.4; color: #333; max-width: 800px; margin: 20px auto; padding: 20px; background-color: #f4f7f6; }
+        .header { text-align: center; border-bottom: 3px solid #005587; padding-bottom: 10px; margin-bottom: 20px; }
+        h1 { color: #005587; margin: 0; }
+        .section { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .section-title { font-weight: bold; font-size: 1.1em; color: #005587; border-bottom: 1px solid #eee; margin-bottom: 10px; padding-bottom: 5px; }
+        .row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #f9f9f9; }
+        .row:last-child { border-bottom: none; }
+        .item-label { flex: 2; font-size: 0.95em; }
+        .options { flex: 1; display: flex; justify-content: space-around; }
+        .urgent-section { border: 2px solid #d9534f; background-color: #fff5f5; }
+        
+        /* Results Area */
+        #results-area { position: sticky; bottom: 20px; background: #333; color: white; padding: 20px; border-radius: 10px; box-shadow: 0 -5px 15px rgba(0,0,0,0.2); margin-top: 30px; transition: background 0.3s; }
+        .score-display { font-size: 1.5em; font-weight: bold; margin-bottom: 5px; }
+        .instruction { font-size: 1.2em; font-weight: bold; }
+        
+        /* Color Logic */
+        .status-none { background-color: #28a745 !important; } /* Green */
+        .status-routine { background-color: #ffc107 !important; color: #000 !important; } /* Yellow */
+        .status-priority { background-color: #fd7e14 !important; } /* Orange */
+        .status-urgent { background-color: #dc3545 !important; animation: pulse 2s infinite; } /* Red */
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
+        button { padding: 10px 20px; background: #005587; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>OptiMed Behavioral Health Intake</h1>
+    <p>Admission Screening & Automated Referral Guidance</p>
+</div>
+
+<!-- URGENT OVERRIDES -->
+<div class="section urgent-section">
+    <div class="section-title" style="color:#d9534f;">⚠️ URGENT CRITERIA (Override - Always Follow First)</div>
+    <div class="row"><label class="item-label">Current Suicidal Thoughts</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
+    <div class="row"><label class="item-label">Significant agitation or impulsivity</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
+    <div class="row"><label class="item-label">Refusal to participate in therapy</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
+    <div class="row"><label class="item-label">High medication burden with fatigue/low motivation</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
+</div>
+
+<form id="screeningForm">
+    <!-- SECTION 1 -->
+    <div class="section">
+        <div class="section-title">1. Psychiatric Symptoms (0=No, 1=Mild/Past, 2=Mod-Severe)</div>
+        <div class="row">
+            <span class="item-label">Depressed mood / Anxiety / Loss of interest / Adjustment / Concentration</span>
+            <div class="options">
+                <input type="radio" name="q1" value="0" onchange="calculate()"> 0
+                <input type="radio" name="q1" value="1" onchange="calculate()"> 1
+                <input type="radio" name="q1" value="2" onchange="calculate()"> 2
+            </div>
+        </div>
+        <!-- Repeat for simplification in this code block, but in real use, list each separately -->
+        <div class="row"><span class="item-label">Anxiety or feeling on edge</span><div class="options"><input type="radio" name="q2" value="0" onchange="calculate()"> 0 <input type="radio" name="q2" value="1" onchange="calculate()"> 1 <input type="radio" name="q2" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Loss of interest in activities</span><div class="options"><input type="radio" name="q3" value="0" onchange="calculate()"> 0 <input type="radio" name="q3" value="1" onchange="calculate()"> 1 <input type="radio" name="q3" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Difficulty adjusting to illness</span><div class="options"><input type="radio" name="q4" value="0" onchange="calculate()"> 0 <input type="radio" name="q4" value="1" onchange="calculate()"> 1 <input type="radio" name="q4" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Difficulty concentrating / staying engaged</span><div class="options"><input type="radio" name="q5" value="0" onchange="calculate()"> 0 <input type="radio" name="q5" value="1" onchange="calculate()"> 1 <input type="radio" name="q5" value="2" onchange="calculate()"> 2</div></div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section">
+        <div class="section-title">2. Medication / Treatment Factors (0=No, 2=Yes)</div>
+        <div class="row"><span class="item-label">Benzodiazepine or Opioid Use</span><div class="options"><input type="radio" name="q6" value="0" onchange="calculate()"> 0 <input type="radio" name="q6" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Meds causing sedation or confusion</span><div class="options"><input type="radio" name="q7" value="0" onchange="calculate()"> 0 <input type="radio" name="q7" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Steroid use</span><div class="options"><input type="radio" name="q8" value="0" onchange="calculate()"> 0 <input type="radio" name="q8" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Polypharmacy (>8-10 meds)</span><div class="options"><input type="radio" name="q9" value="0" onchange="calculate()"> 0 <input type="radio" name="q9" value="2" onchange="calculate()"> 2</div></div>
+        <div class="row"><span class="item-label">Recent medication changes</span><div class="options"><input type="radio" name="q10" value="0" onchange="calculate()"> 0 <input type="radio" name="q10" value="2" onchange="calculate()"> 2</div></div>
+    </div>
+
+    <!-- Additional sections 3-5 would follow the same pattern... -->
+</form>
+
+<button onclick="window.location.reload()">Reset Form</button>
+
+<div id="results-area">
+    <div class="score-display">Total Score: <span id="score">0</span></div>
+    <div class="instruction" id="action-text">Complete screening to see referral guidance.</div>
+</div>
+
+<script>
+    function calculate() {
+        let score = 0;
+        let urgent = false;
+
+        // Check Overrides
+        const flags = document.querySelectorAll('.urgent-flag');
+        flags.forEach(flag => { if(flag.checked) urgent = true; });
+
+        // Sum Radio Values
+        const radios = document.querySelectorAll('input[type="radio"]:checked');
+        radios.forEach(radio => {
+            score += parseInt(radio.value);
+        });
+
+        const resultBox = document.getElementById('results-area');
+        const actionText = document.getElementById('action-text');
+        const scoreDisplay = document.getElementById('score');
+        
+        scoreDisplay.innerText = score;
+
+        if (urgent) {
+            resultBox.className = 'status-urgent';
+            actionText.innerText = "URGENT: Place OptiMed Behavioral Health Consult IMMEDIATELY";
+        } else if (score >= 19) {
+            resultBox.className = 'status-priority';
+            actionText.innerText = "PRIORITY: Place OptiMed Consult (within 24-48 hours)";
+        } else if (score >= 9) {
+            resultBox.className = 'status-routine';
+            actionText.innerText = "ROUTINE: Place OptiMed Consult (within 72 hours)";
+        } else if (score > 0) {
+            resultBox.className = 'status-none';
+            actionText.innerText = "No referral needed at this time.";
+        } else {
+            resultBox.className = '';
+            actionText.innerText = "Complete screening to see referral guidance.";
+        }
+    }
+</script>
+
+</body>
+</html>
