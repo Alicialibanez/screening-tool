@@ -1,101 +1,139 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OptiMed Behavioral Health Intake</title>
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.4; color: #333; max-width: 800px; margin: 20px auto; padding: 20px; background-color: #f4f7f6; }
-        .header { text-align: center; border-bottom: 3px solid #005587; padding-bottom: 10px; margin-bottom: 20px; }
-        h1 { color: #005587; margin: 0; }
-        .section { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .section-title { font-weight: bold; font-size: 1.1em; color: #005587; border-bottom: 1px solid #eee; margin-bottom: 10px; padding-bottom: 5px; }
-        .row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #f9f9f9; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.4; color: #333; max-width: 900px; margin: 20px auto; padding: 20px; background-color: #f0f4f8; }
+        .header { text-align: center; border-bottom: 4px solid #005587; padding-bottom: 10px; margin-bottom: 20px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h1 { color: #005587; margin: 0; font-size: 26px; }
+        h2 { color: #666; font-size: 16px; margin-top: 5px; font-weight: normal; }
+        
+        .section { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .section-title { font-weight: bold; font-size: 1.1em; color: #005587; border-bottom: 2px solid #e1e8ed; margin-bottom: 12px; padding-bottom: 5px; display: flex; justify-content: space-between; }
+        .scoring-hint { font-size: 0.8em; color: #666; font-weight: normal; }
+        
+        .row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
         .row:last-child { border-bottom: none; }
-        .item-label { flex: 2; font-size: 0.95em; }
-        .options { flex: 1; display: flex; justify-content: space-around; }
-        .urgent-section { border: 2px solid #d9534f; background-color: #fff5f5; }
+        .item-label { flex: 2; font-size: 0.95em; padding-right: 10px; }
+        .options { flex: 1; display: flex; justify-content: space-around; min-width: 150px; }
         
-        /* Results Area */
-        #results-area { position: sticky; bottom: 20px; background: #333; color: white; padding: 20px; border-radius: 10px; box-shadow: 0 -5px 15px rgba(0,0,0,0.2); margin-top: 30px; transition: background 0.3s; }
-        .score-display { font-size: 1.5em; font-weight: bold; margin-bottom: 5px; }
-        .instruction { font-size: 1.2em; font-weight: bold; }
+        /* Urgent Override Box */
+        .urgent-section { border: 3px solid #dc3545; background-color: #fff5f5; }
+        .urgent-section .section-title { color: #dc3545; border-bottom-color: #fadbd8; }
+        .urgent-flag-label { font-weight: bold; color: #c0392b; cursor: pointer; font-size: 0.95em; }
+        .urgent-checkbox { transform: scale(1.6); cursor: pointer; margin-right: 15px; }
+
+        /* Results Footer */
+        #results-area { position: sticky; bottom: 20px; background: #2c3e50; color: white; padding: 25px; border-radius: 12px; box-shadow: 0 -5px 20px rgba(0,0,0,0.3); margin-top: 30px; text-align: center; transition: background 0.3s; }
+        .score-display { font-size: 1.2em; margin-bottom: 5px; opacity: 0.9; }
+        #score { font-size: 1.5em; font-weight: bold; }
+        .instruction { font-size: 1.4em; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
         
-        /* Color Logic */
-        .status-none { background-color: #28a745 !important; } /* Green */
-        .status-routine { background-color: #ffc107 !important; color: #000 !important; } /* Yellow */
-        .status-priority { background-color: #fd7e14 !important; } /* Orange */
-        .status-urgent { background-color: #dc3545 !important; animation: pulse 2s infinite; } /* Red */
+        /* Status Colors */
+        .status-none { background-color: #27ae60 !important; } 
+        .status-routine { background-color: #f1c40f !important; color: #000 !important; } 
+        .status-priority { background-color: #e67e22 !important; } 
+        .status-urgent { background-color: #c0392b !important; animation: pulse 1.5s infinite; } 
         
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
-        button { padding: 10px 20px; background: #005587; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0px rgba(192, 57, 43, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(192, 57, 43, 0); } 100% { box-shadow: 0 0 0 0px rgba(192, 57, 43, 0); } }
+        
+        .reset-container { text-align: center; margin-bottom: 120px; }
+        button.reset-btn { padding: 12px 25px; background: #95a5a6; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        input[type="radio"] { cursor: pointer; transform: scale(1.3); }
     </style>
 </head>
 <body>
 
 <div class="header">
-    <h1>OptiMed Behavioral Health Intake</h1>
-    <p>Admission Screening & Automated Referral Guidance</p>
+    <h1>OptiMed Behavioral Health Intake(TM)</h1>
+    <h2>Admission Screening and Automated Referral Guidance</h2>
 </div>
 
 <!-- URGENT OVERRIDES -->
 <div class="section urgent-section">
-    <div class="section-title" style="color:#d9534f;">⚠️ URGENT CRITERIA (Override - Always Follow First)</div>
-    <div class="row"><label class="item-label">Current Suicidal Thoughts</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
-    <div class="row"><label class="item-label">Significant agitation or impulsivity</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
-    <div class="row"><label class="item-label">Refusal to participate in therapy</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
-    <div class="row"><label class="item-label">High medication burden with fatigue/low motivation</label><input type="checkbox" class="urgent-flag" onchange="calculate()"></div>
+    <div class="section-title">⚠️ OVERRIDE - ALWAYS FOLLOW FIRST</div>
+    <div class="row">
+        <input type="checkbox" id="suicide" class="urgent-checkbox" onchange="calculate()">
+        <label for="suicide" class="urgent-flag-label">Suicidal Thoughts (current/recent)</label>
+    </div>
+    <div class="row">
+        <input type="checkbox" id="agitation" class="urgent-checkbox" onchange="calculate()">
+        <label for="agitation" class="urgent-flag-label">Significant Agitation or Impulsivity</label>
+    </div>
+    <div class="row">
+        <input type="checkbox" id="refusal" class="urgent-checkbox" onchange="calculate()">
+        <label for="refusal" class="urgent-flag-label">Refusal to participate in therapy</label>
+    </div>
+    <div class="row">
+        <input type="checkbox" id="burden" class="urgent-checkbox" onchange="calculate()">
+        <label for="burden" class="urgent-flag-label">High medication burden with fatigue or low motivation</label>
+    </div>
 </div>
 
 <form id="screeningForm">
     <!-- SECTION 1 -->
     <div class="section">
-        <div class="section-title">1. Psychiatric Symptoms (0=No, 1=Mild/Past, 2=Mod-Severe)</div>
-        <div class="row">
-            <span class="item-label">Depressed mood / Anxiety / Loss of interest / Adjustment / Concentration</span>
-            <div class="options">
-                <input type="radio" name="q1" value="0" onchange="calculate()"> 0
-                <input type="radio" name="q1" value="1" onchange="calculate()"> 1
-                <input type="radio" name="q1" value="2" onchange="calculate()"> 2
-            </div>
-        </div>
-        <!-- Repeat for simplification in this code block, but in real use, list each separately -->
-        <div class="row"><span class="item-label">Anxiety or feeling on edge</span><div class="options"><input type="radio" name="q2" value="0" onchange="calculate()"> 0 <input type="radio" name="q2" value="1" onchange="calculate()"> 1 <input type="radio" name="q2" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Loss of interest in activities</span><div class="options"><input type="radio" name="q3" value="0" onchange="calculate()"> 0 <input type="radio" name="q3" value="1" onchange="calculate()"> 1 <input type="radio" name="q3" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Difficulty adjusting to illness</span><div class="options"><input type="radio" name="q4" value="0" onchange="calculate()"> 0 <input type="radio" name="q4" value="1" onchange="calculate()"> 1 <input type="radio" name="q4" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Difficulty concentrating / staying engaged</span><div class="options"><input type="radio" name="q5" value="0" onchange="calculate()"> 0 <input type="radio" name="q5" value="1" onchange="calculate()"> 1 <input type="radio" name="q5" value="2" onchange="calculate()"> 2</div></div>
+        <div class="section-title">1. Psychiatric Symptoms <span class="scoring-hint">0=No, 1=Mild/Past, 2=Mod-Severe</span></div>
+        <div class="row"><span class="item-label">Depressed mood</span><div class="options"> 0<input type="radio" name="s1_1" value="0" onchange="calculate()"> 1<input type="radio" name="s1_1" value="1" onchange="calculate()"> 2<input type="radio" name="s1_1" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Anxiety or feeling on edge</span><div class="options"> 0<input type="radio" name="s1_2" value="0" onchange="calculate()"> 1<input type="radio" name="s1_2" value="1" onchange="calculate()"> 2<input type="radio" name="s1_2" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Loss of interest in activities</span><div class="options"> 0<input type="radio" name="s1_3" value="0" onchange="calculate()"> 1<input type="radio" name="s1_3" value="1" onchange="calculate()"> 2<input type="radio" name="s1_3" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Difficulty adjusting to illness</span><div class="options"> 0<input type="radio" name="s1_4" value="0" onchange="calculate()"> 1<input type="radio" name="s1_4" value="1" onchange="calculate()"> 2<input type="radio" name="s1_4" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Difficulty concentrating or staying engaged</span><div class="options"> 0<input type="radio" name="s1_5" value="0" onchange="calculate()"> 1<input type="radio" name="s1_5" value="1" onchange="calculate()"> 2<input type="radio" name="s1_5" value="2" onchange="calculate()"></div></div>
     </div>
 
     <!-- SECTION 2 -->
     <div class="section">
-        <div class="section-title">2. Medication / Treatment Factors (0=No, 2=Yes)</div>
-        <div class="row"><span class="item-label">Benzodiazepine or Opioid Use</span><div class="options"><input type="radio" name="q6" value="0" onchange="calculate()"> 0 <input type="radio" name="q6" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Meds causing sedation or confusion</span><div class="options"><input type="radio" name="q7" value="0" onchange="calculate()"> 0 <input type="radio" name="q7" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Steroid use</span><div class="options"><input type="radio" name="q8" value="0" onchange="calculate()"> 0 <input type="radio" name="q8" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Polypharmacy (>8-10 meds)</span><div class="options"><input type="radio" name="q9" value="0" onchange="calculate()"> 0 <input type="radio" name="q9" value="2" onchange="calculate()"> 2</div></div>
-        <div class="row"><span class="item-label">Recent medication changes</span><div class="options"><input type="radio" name="q10" value="0" onchange="calculate()"> 0 <input type="radio" name="q10" value="2" onchange="calculate()"> 2</div></div>
+        <div class="section-title">2. Medication / Treatment Factors <span class="scoring-hint">0=No, 2=Yes</span></div>
+        <div class="row"><span class="item-label">Benzodiazepine use</span><div class="options"> 0<input type="radio" name="s2_1" value="0" onchange="calculate()"> 2<input type="radio" name="s2_1" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Opioid use</span><div class="options"> 0<input type="radio" name="s2_2" value="0" onchange="calculate()"> 2<input type="radio" name="s2_2" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Medications causing sedation or confusion</span><div class="options"> 0<input type="radio" name="s2_3" value="0" onchange="calculate()"> 2<input type="radio" name="s2_3" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Steroid use</span><div class="options"> 0<input type="radio" name="s2_4" value="0" onchange="calculate()"> 2<input type="radio" name="s2_4" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Polypharmacy (> 8-10 medications)</span><div class="options"> 0<input type="radio" name="s2_5" value="0" onchange="calculate()"> 2<input type="radio" name="s2_5" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Recent medication changes</span><div class="options"> 0<input type="radio" name="s2_6" value="0" onchange="calculate()"> 2<input type="radio" name="s2_6" value="2" onchange="calculate()"></div></div>
     </div>
 
-    <!-- Additional sections 3-5 would follow the same pattern... -->
+    <!-- SECTION 3 -->
+    <div class="section">
+        <div class="section-title">3. Behavioral Health History <span class="scoring-hint">0=No, 1=Past, 2=Active</span></div>
+        <div class="row"><span class="item-label">Mental health diagnosis</span><div class="options"> 0<input type="radio" name="s3_1" value="0" onchange="calculate()"> 1<input type="radio" name="s3_1" value="1" onchange="calculate()"> 2<input type="radio" name="s3_1" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Psychiatric hospitalization</span><div class="options"> 0<input type="radio" name="s3_2" value="0" onchange="calculate()"> 1<input type="radio" name="s3_2" value="1" onchange="calculate()"> 2<input type="radio" name="s3_2" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Substance use history</span><div class="options"> 0<input type="radio" name="s3_3" value="0" onchange="calculate()"> 1<input type="radio" name="s3_3" value="1" onchange="calculate()"> 2<input type="radio" name="s3_3" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Current engagement in behavioral health care</span><div class="options"> 0<input type="radio" name="s3_4" value="0" onchange="calculate()"> 1<input type="radio" name="s3_4" value="1" onchange="calculate()"> 2<input type="radio" name="s3_4" value="2" onchange="calculate()"></div></div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section">
+        <div class="section-title">4. Recovery Considerations <span class="scoring-hint">0=No, 1=Mild, 2=Severe</span></div>
+        <div class="row"><span class="item-label">Minimal or refused therapy during acute stay</span><div class="options"> 0<input type="radio" name="s4_1" value="0" onchange="calculate()"> 1<input type="radio" name="s4_1" value="1" onchange="calculate()"> 2<input type="radio" name="s4_1" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Fatigue could limit participation</span><div class="options"> 0<input type="radio" name="s4_2" value="0" onchange="calculate()"> 1<input type="radio" name="s4_2" value="1" onchange="calculate()"> 2<input type="radio" name="s4_2" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Pain could limit participation</span><div class="options"> 0<input type="radio" name="s4_3" value="0" onchange="calculate()"> 1<input type="radio" name="s4_3" value="1" onchange="calculate()"> 2<input type="radio" name="s4_3" value="2" onchange="calculate()"></div></div>
+        <div class="row"><span class="item-label">Sleep concerns impacting recovery</span><div class="options"> 0<input type="radio" name="s4_4" value="0" onchange="calculate()"> 1<input type="radio" name="s4_4" value="1" onchange="calculate()"> 2<input type="radio" name="s4_4" value="2" onchange="calculate()"></div></div>
+    </div>
 </form>
 
-<button onclick="window.location.reload()">Reset Form</button>
+<div class="reset-container">
+    <button class="reset-btn" onclick="window.location.reload()">Clear All Responses</button>
+</div>
 
 <div id="results-area">
-    <div class="score-display">Total Score: <span id="score">0</span></div>
-    <div class="instruction" id="action-text">Complete screening to see referral guidance.</div>
+    <div class="score-display">Total Screening Score: <span id="score">0</span> / 42</div>
+    <div class="instruction" id="action-text">Please begin screening...</div>
 </div>
 
 <script>
     function calculate() {
         let score = 0;
-        let urgent = false;
+        let isUrgent = false;
 
-        // Check Overrides
-        const flags = document.querySelectorAll('.urgent-flag');
-        flags.forEach(flag => { if(flag.checked) urgent = true; });
+        // 1. Check Overrides
+        if(document.getElementById('suicide').checked) { isUrgent = true; score += 2; }
+        if(document.getElementById('agitation').checked) { isUrgent = true; score += 2; }
+        if(document.getElementById('refusal').checked) { isUrgent = true; }
+        if(document.getElementById('burden').checked) { isUrgent = true; }
 
-        // Sum Radio Values
+        // 2. Sum Radios
         const radios = document.querySelectorAll('input[type="radio"]:checked');
         radios.forEach(radio => {
             score += parseInt(radio.value);
@@ -107,21 +145,21 @@
         
         scoreDisplay.innerText = score;
 
-        if (urgent) {
+        if (isUrgent) {
             resultBox.className = 'status-urgent';
-            actionText.innerText = "URGENT: Place OptiMed Behavioral Health Consult IMMEDIATELY";
+            actionText.innerText = "🚨 URGENT: Place OptiMed Behavioral Health Consult IMMEDIATELY";
         } else if (score >= 19) {
             resultBox.className = 'status-priority';
-            actionText.innerText = "PRIORITY: Place OptiMed Consult (within 24-48 hours)";
+            actionText.innerText = "Priority: Place OptiMed Consult (within 24-48 hours)";
         } else if (score >= 9) {
             resultBox.className = 'status-routine';
-            actionText.innerText = "ROUTINE: Place OptiMed Consult (within 72 hours)";
+            actionText.innerText = "Routine: Place OptiMed Consult (within 72 hours)";
         } else if (score > 0) {
             resultBox.className = 'status-none';
-            actionText.innerText = "No referral needed at this time.";
+            actionText.innerText = "No referral needed at this time";
         } else {
             resultBox.className = '';
-            actionText.innerText = "Complete screening to see referral guidance.";
+            actionText.innerText = "Please begin screening...";
         }
     }
 </script>
